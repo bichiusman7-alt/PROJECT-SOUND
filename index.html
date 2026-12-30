@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT SOUND</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:#f4f4f6;font-family:Arial,sans-serif}
+header{height:58px;background:#191a22;border-bottom:1px solid #30313b;display:flex;align-items:center;justify-content:space-between;padding:0 15px}
+.logo{font-size:19px;font-weight:800;letter-spacing:1px;color:#b28aff}
+.logo span{color:white}
+button{background:#292a35;color:white;border:1px solid #41424f;border-radius:7px;padding:10px 14px;font-weight:600}
+button:active{background:#6844a0}
+button.primary{background:#8054c9;border:0}
+button.record{background:#a93648;border:0}
+.top{display:flex;gap:7px;align-items:center}
+main{padding:14px;max-width:1200px;margin:auto}
+.project{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.project h2{font-size:17px;margin:0}
+.muted{color:#858695;font-size:12px}
+.transport{background:#1a1b24;border:1px solid #30313b;border-radius:10px;padding:12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.time{font-size:20px;font-weight:bold;font-variant-numeric:tabular-nums;margin-right:auto}
+.studio{margin-top:14px;border:1px solid #30313b;border-radius:10px;overflow:hidden;background:#171820}
+.studiohead{padding:12px;background:#20212b;display:flex;justify-content:space-between;align-items:center}
+.tracks{display:flex;min-height:280px}
+.tracknames{width:125px;flex-shrink:0;background:#1c1d26;border-right:1px solid #383946}
+.trackname{height:75px;padding:13px 9px;border-bottom:1px solid #333440;font-size:13px}
+.trackname strong{display:block;margin-bottom:7px}
+.timeline{flex:1;overflow-x:auto;background-color:#171820;background-image:linear-gradient(90deg,#30313b 1px,transparent 1px);background-size:70px 100%}
+.ruler{height:30px;border-bottom:1px solid #393a46;color:#9293a2;font-size:11px;display:flex;gap:55px;padding:8px}
+.lane{height:75px;border-bottom:1px solid #333440;position:relative;min-width:700px}
+.clip{position:absolute;left:12px;top:12px;height:49px;width:180px;border-radius:5px;background:#55417c;border-left:4px solid #bd91ff;padding:8px;font-size:12px;overflow:hidden}
+.clip.green{background:#245b50;border-color:#4bd5ae}
+.clip.orange{background:#67482c;border-color:#ffb45d}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.panel{background:#1a1b24;border:1px solid #30313b;border-radius:10px;padding:14px}
+.panel h3{font-size:13px;margin:0 0 12px}
+.mixer{display:flex;gap:10px;align-items:end;height:105px}
+.channel{flex:1;text-align:center;font-size:11px;color:#aaa}
+.meter{height:65px;background:#30313b;border-radius:5px;margin-bottom:7px;position:relative;overflow:hidden}
+.meter:after{content:"";position:absolute;bottom:0;left:0;right:0;height:55%;background:linear-gradient(#55d6a7,#7eae65)}
+.status{font-size:12px;color:#a9aabb;margin-top:12px}
+input[type=file]{display:none}
+@media(max-width:600px){.bottom{grid-template-columns:1fr}.logo{font-size:16px}.tracknames{width:105px}.time{width:100%;margin-bottom:5px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">PROJECT <span>SOUND</span></div>
+  <div class="top">
+    <span class="muted">V0.1</span>
+    <button onclick="document.getElementById('importFile').click()">Import</button>
+    <input id="importFile" type="file" accept="audio/*">
+  </div>
+</header>
+
+<main>
+  <div class="project">
+    <div>
+      <h2>My First Project</h2>
+      <div class="muted">Music Production Studio</div>
+    </div>
+    <button onclick="addTrack()">＋ Add Track</button>
+  </div>
+
+  <section class="transport">
+    <div class="time" id="clock">00:00:00</div>
+    <button onclick="stopAudio()">■ Stop</button>
+    <button class="primary" onclick="playAudio()">▶ Play</button>
+    <button class="record" id="recordBtn" onclick="recordAudio()">● Record</button>
+    <button onclick="stopRecording()">Finish Recording</button>
+  </section>
+
+  <section class="studio">
+    <div class="studiohead">
+      <strong>ARRANGEMENT</strong>
+      <span class="muted">120 BPM · 4/4</span>
+    </div>
+    <div class="tracks">
+      <div class="tracknames" id="trackNames">
+        <div class="trackname"><strong>🎤 Track 1</strong><span class="muted">Audio</span></div>
+        <div class="trackname"><strong>🎹 Track 2</strong><span class="muted">Instrument</span></div>
+        <div class="trackname"><strong>🎸 Track 3</strong><span class="muted">Audio</span></div>
+        <div class="trackname"><strong>🎵 Track 4</strong><span class="muted">Audio</span></div>
+      </div>
+      <div class="timeline">
+        <div class="ruler"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+        <div id="lanes">
+          <div class="lane"><div class="clip">Vocal recording</div></div>
+          <div class="lane"><div class="clip green">Instrumental</div></div>
+          <div class="lane"><div class="clip orange">Guitar</div></div>
+          <div class="lane"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bottom">
+    <section class="panel">
+      <h3>🎚 MIXER</h3>
+      <div class="mixer">
+        <div class="channel"><div class="meter"></div>Master</div>
+        <div class="channel"><div class="meter"></div>Track 1</div>
+        <div class="channel"><div class="meter"></div>Track 2</div>
+        <div class="channel"><div class="meter"></div>Track 3</div>
+      </div>
+    </section>
+    <section class="panel">
+      <h3>🎛 STUDIO TOOLS</h3>
+      <button onclick="document.getElementById('importFile').click()">Import Audio</button>
+      <button onclick="alert('Audio effects will be added in the next development stage.')">Effects</button>
+      <div class="status" id="status">Studio ready. Create your music.</div>
+    </section>
+  </div>
+</main>
+
+<audio id="player"></audio>
+
+<script>
+let recorder=null;
+let chunks=[];
+let audioUrl=null;
+let seconds=0;
+let clockTimer=null;
+
+const statusText=document.getElementById("status");
+const player=document.getElementById("player");
+
+function addTrack(){
+ const count=document.querySelectorAll(".trackname").length+1;
+ const name=document.createElement("div");
+ name.className="trackname";
+ name.innerHTML="<strong>🎵 Track "+count+"</strong><span class='muted'>Audio</span>";
+ document.getElementById("trackNames").appendChild(name);
+ const lane=document.createElement("div");
+ lane.className="lane";
+ document.getElementById("lanes").appendChild(lane);
+ statusText.textContent="Track "+count+" added.";
+}
+
+function playAudio(){
+ if(!player.src){statusText.textContent="Record or import audio first.";return;}
+ player.play().then(()=>statusText.textContent="Playing audio.").catch(()=>statusText.textContent="Tap Play again to start.");
+}
+
+function stopAudio(){
+ player.pause();
+ player.currentTime=0;
+ statusText.textContent="Playback stopped.";
+}
+
+async function recordAudio(){
+ if(recorder && recorder.state==="recording")return;
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];
+  recorder=new MediaRecorder(stream);
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=()=>{
+   const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+   if(audioUrl)URL.revokeObjectURL(audioUrl);
+   audioUrl=URL.createObjectURL(blob);
+   player.src=audioUrl;
+   const lane=document.querySelector("#lanes .lane");
+   const clip=document.createElement("div");
+   clip.className="clip";
+   clip.textContent="New vocal recording";
+   lane.appendChild(clip);
+   stream.getTracks().forEach(track=>track.stop());
+   statusText.textContent="Recording saved in this session. Press Play to listen.";
+  };
+  recorder.start();
+  document.getElementById("recordBtn").textContent="● Recording";
+  statusText.textContent="Recording... Speak into your microphone.";
+ }catch(error){
+  statusText.textContent="Microphone unavailable. Open the published app in Safari and allow microphone access.";
+ }
+}
+
+function stopRecording(){
+ if(recorder && recorder.state==="recording"){
+  recorder.stop();
+  document.getElementById("recordBtn").textContent="● Record";
+ }
+}
+
+document.getElementById("importFile").addEventListener("change",e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(audioUrl)URL.revokeObjectURL(audioUrl);
+ audioUrl=URL.createObjectURL(file);
+ player.src=audioUrl;
+ statusText.textContent="Imported: "+file.name;
+ const clip=document.createElement("div");
+ clip.className="clip green";
+ clip.textContent=file.name;
+ document.querySelector("#lanes .lane").appendChild(clip);
+});
+
+player.addEventListener("timeupdate",()=>{
+ const t=Math.floor(player.currentTime);
+ document.getElementById("clock").textContent=
+ String(Math.floor(t/3600)).padStart(2,"0")+":"+
+ String(Math.floor(t/60)%60).padStart(2,"0")+":"+
+ String(t%60).padStart(2,"0");
+});
+</script>
+</body>
+</html>
